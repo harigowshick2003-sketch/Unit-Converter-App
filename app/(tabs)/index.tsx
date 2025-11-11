@@ -1,98 +1,144 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// App.js
+import React, { useState } from "react";
+import {
+  Button,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function App() {
+  const [inputValue, setInputValue] = useState("");
+  const [result, setResult] = useState("");
+  const [conversionType, setConversionType] = useState("kmToMiles");
 
-export default function HomeScreen() {
+  const handleConvert = () => {
+    const value = parseFloat(inputValue);
+    if (isNaN(value)) {
+      setResult("Invalid Input");
+      return;
+    }
+
+    let convertedValue = 0;
+    switch (conversionType) {
+      case "kmToMiles":
+        convertedValue = value * 0.621371;
+        break;
+      case "milesToKm":
+        convertedValue = value / 0.621371;
+        break;
+      case "kgToPounds":
+        convertedValue = value * 2.20462;
+        break;
+      case "poundsToKg":
+        convertedValue = value / 2.20462;
+        break;
+      default:
+        break;
+    }
+    setResult(convertedValue.toFixed(2));
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>🔄 Unit Converter</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <TextInput
+        style={styles.input}
+        placeholder="Enter a value"
+        keyboardType="numeric"
+        value={inputValue}
+        onChangeText={setInputValue}
+      />
+
+      <View style={styles.buttons}>
+        <TouchableOpacity
+          style={[
+            styles.optionButton,
+            conversionType === "kmToMiles" && styles.selected,
+          ]}
+          onPress={() => setConversionType("kmToMiles")}
+        >
+          <Text>Km → Miles</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.optionButton,
+            conversionType === "milesToKm" && styles.selected,
+          ]}
+          onPress={() => setConversionType("milesToKm")}
+        >
+          <Text>Miles → Km</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.optionButton,
+            conversionType === "kgToPounds" && styles.selected,
+          ]}
+          onPress={() => setConversionType("kgToPounds")}
+        >
+          <Text>Kg → Pounds</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.optionButton,
+            conversionType === "poundsToKg" && styles.selected,
+          ]}
+          onPress={() => setConversionType("poundsToKg")}
+        >
+          <Text>Pounds → Kg</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Button title="Convert" onPress={handleConvert} />
+
+      <Text style={styles.result}>Result: {result}</Text>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: { flex: 1, justifyContent: "center", padding: 20 },
+  title: {
+    fontSize: 26,
+    textAlign: "center",
+    fontWeight: "700",
+    marginBottom: 16,
   },
-  stepContainer: {
-    gap: 8,
+  input: {
+    borderWidth: 1,
+    borderColor: "#aaa",
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
+    fontSize: 18,
+  },
+  buttons: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  optionButton: {
+    borderWidth: 1,
+    borderColor: "#007bff",
+    padding: 8,
+    borderRadius: 6,
     marginBottom: 8,
+    width: "48%",
+    alignItems: "center",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  selected: { backgroundColor: "#d0e7ff" },
+  result: {
+    fontSize: 20,
+    fontWeight: "600",
+    marginTop: 20,
+    textAlign: "center",
   },
 });
